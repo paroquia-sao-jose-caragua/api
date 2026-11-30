@@ -14,11 +14,15 @@ export const getSiteVisitStats: ControllerFn = async (c) => {
 
   const parsed = useGetSiteVisitStatsQuerySchema().safeParse({
     days: c.req.query('days'),
+    period: c.req.query('period'),
+    date: c.req.query('date'),
   });
   const days = parsed.success ? parsed.data.days : 30;
+  const period = parsed.success ? parsed.data.period : undefined;
+  const date = parsed.success ? parsed.data.date : undefined;
 
   const getStatsUseCase = makeGetSiteVisitStatsUseCase(c);
-  const { stats } = await getStatsUseCase.execute({ days });
+  const { stats } = await getStatsUseCase.execute({ days, period, date });
 
   return c.json({ stats }, 200);
 };

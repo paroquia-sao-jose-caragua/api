@@ -74,4 +74,116 @@ describe('Get Site Visit Stats Use Case', () => {
       pageViews: 4,
     });
   });
+
+  it('filters stats by today and yesterday periods', async () => {
+    await siteVisitsDaf.registerVisit({
+      id: '1',
+      visitDate: '2026-11-25',
+      visitorHash: 'hash-yesterday',
+      deviceType: 'desktop',
+      entryPath: '/agenda',
+      visitedAt: '2026-11-25T12:00:00.000Z',
+      sessionWindowStart: '2026-11-25T11:45:00.000Z',
+    });
+
+    await siteVisitsDaf.registerVisit({
+      id: '2',
+      visitDate: '2026-11-26',
+      visitorHash: 'hash-today',
+      deviceType: 'mobile',
+      entryPath: '/liturgia',
+      visitedAt: '2026-11-26T12:00:00.000Z',
+      sessionWindowStart: '2026-11-26T11:45:00.000Z',
+    });
+
+    const now = new Date('2026-11-26T20:00:00Z');
+
+    const { stats: todayStats } = await sut.execute({
+      period: 'today',
+      now,
+    });
+
+    expect(todayStats.periodDays).toBe(1);
+    expect(todayStats.dailySeries).toEqual([
+      {
+        date: '2026-11-26',
+        count: 1,
+        uniqueCount: 1,
+        totalCount: 1,
+        pageViews: 1,
+      },
+    ]);
+    expect(todayStats.deviceBreakdown).toEqual({
+      mobile: 1,
+      desktop: 0,
+      tablet: 0,
+    });
+    expect(todayStats.topPaths).toEqual([{ path: '/liturgia', count: 1 }]);
+
+    const { stats: yesterdayStats } = await sut.execute({
+      period: 'yesterday',
+      now,
+    });
+
+    expect(yesterdayStats.periodDays).toBe(1);
+    expect(yesterdayStats.dailySeries).toEqual([
+      {
+        date: '2026-11-25',
+        count: 1,
+        uniqueCount: 1,
+        totalCount: 1,
+        pageViews: 1,
+      },
+    ]);
+    expect(yesterdayStats.deviceBreakdown).toEqual({
+      mobile: 0,
+      desktop: 1,
+      tablet: 0,
+    });
+    expect(yesterdayStats.topPaths).toEqual([{ path: '/agenda', count: 1 }]);
+  });
+
+  it('filters stats by a specific date', async () => {
+    await siteVisitsDaf.registerVisit({
+      id: '1',
+      visitDate: '2026-11-20',
+      visitorHash: 'hash-specific',
+      deviceType: 'tablet',
+      entryPath: '/comunidades',
+      visitedAt: '2026-11-20T15:00:00.000Z',
+      sessionWindowStart: '2026-11-20T14:45:00.000Z',
+    });
+
+    await siteVisitsDaf.registerVisit({
+      id: '2',
+      visitDate: '2026-11-26',
+      visitorHash: 'hash-today',
+      deviceType: 'mobile',
+      entryPath: '/liturgia',
+      visitedAt: '2026-11-26T12:00:00.000Z',
+      sessionWindowStart: '2026-11-26T11:45:00.000Z',
+    });
+
+    const { stats } = await sut.execute({
+      date: '2026-11-20',
+      now: new Date('2026-11-26T20:00:00Z'),
+    });
+
+    expect(stats.periodDays).toBe(1);
+    expect(stats.dailySeries).toEqual([
+      {
+        date: '2026-11-20',
+        count: 1,
+        uniqueCount: 1,
+        totalCount: 1,
+        pageViews: 1,
+      },
+    ]);
+    expect(stats.deviceBreakdown).toEqual({
+      mobile: 0,
+      desktop: 0,
+      tablet: 1,
+    });
+    expect(stats.topPaths).toEqual([{ path: '/comunidades', count: 1 }]);
+  });
 });
