@@ -179,7 +179,7 @@ export class D1SiteVisitsDAF implements SiteVisitsDAF {
            GROUP BY visit_date
            ORDER BY visit_date ASC`,
         )
-        .bind(query.periodStart, query.today)
+        .bind(query.periodStart, query.periodEnd)
         .all<DailyVisitRow>(),
       this.d1
         .prepare(
@@ -189,7 +189,7 @@ export class D1SiteVisitsDAF implements SiteVisitsDAF {
            GROUP BY visit_date
            ORDER BY visit_date ASC`,
         )
-        .bind(query.periodStart, query.today)
+        .bind(query.periodStart, query.periodEnd)
         .all<DailyPageViewsRow>(),
       this.d1
         .prepare(
@@ -198,7 +198,7 @@ export class D1SiteVisitsDAF implements SiteVisitsDAF {
            WHERE visit_date >= ? AND visit_date <= ?
            GROUP BY device_type`,
         )
-        .bind(query.periodStart, query.today)
+        .bind(query.periodStart, query.periodEnd)
         .all<DeviceRow>(),
       this.d1
         .prepare(
@@ -209,7 +209,7 @@ export class D1SiteVisitsDAF implements SiteVisitsDAF {
            ORDER BY view_count DESC
            LIMIT 8`,
         )
-        .bind(query.periodStart, query.today)
+        .bind(query.periodStart, query.periodEnd)
         .all<PathRow>(),
     ]);
 

@@ -102,10 +102,10 @@ export class InMemorySiteVisitsDAF implements SiteVisitsDAF {
     );
 
     const inPeriod = this.items.filter(
-      (i) => i.visitDate >= query.periodStart && i.visitDate <= query.today,
+      (i) => i.visitDate >= query.periodStart && i.visitDate <= query.periodEnd,
     );
     const pvInPeriod = this.pageViews.filter(
-      (p) => p.visitDate >= query.periodStart && p.visitDate <= query.today,
+      (p) => p.visitDate >= query.periodStart && p.visitDate <= query.periodEnd,
     );
 
     const dailyVisitsMap = new Map<string, { unique: number; access: number }>();

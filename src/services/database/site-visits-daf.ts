@@ -18,6 +18,7 @@ export interface GetSiteVisitStatsQuery {
   last7DaysStart: string;
   monthStart: string;
   periodStart: string;
+  periodEnd: string;
   periodDays: number;
 }
 
