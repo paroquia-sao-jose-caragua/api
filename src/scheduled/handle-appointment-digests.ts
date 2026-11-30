@@ -6,18 +6,45 @@ import { SendPushNotificationUseCase } from '@/use-cases/push-subscriptions/send
 import { log } from '@/services/log';
 
 /**
- * Cron schedule mapping (UTC -> America/Sao_Paulo UTC-3):
- * - "0 12 * * 2-5" -> Tue-Fri 09:00 BRT (Secretariat morning opening)
- * - "0 17 * * 2-5" -> Tue-Fri 14:00 BRT (Secretariat afternoon opening)
- * - "0 11 * * 6"   -> Sat     08:00 BRT (Secretariat Saturday opening)
- * - "0 20 * * 2-5" -> Tue-Fri 17:00 BRT (Pastoral agent / Padre daily confirmed digest)
+ * Single consolidated cron trigger: "0 11,12,17,20 * * 2-6" (UTC)
+ * Keeps account cron usage within Cloudflare Workers Free limit (5/account).
+ *
+ * Schedule mapping (UTC -> America/Sao_Paulo UTC-3):
+ * - Tue-Fri (2-5) 12:00 UTC -> 09:00 BRT (Secretariat morning opening)
+ * - Tue-Fri (2-5) 17:00 UTC -> 14:00 BRT (Secretariat afternoon opening)
+ * - Sat     (6)   11:00 UTC -> 08:00 BRT (Secretariat Saturday opening)
+ * - Tue-Fri (2-5) 20:00 UTC -> 17:00 BRT (Pastoral agent / Padre daily confirmed digest)
  */
-const AGENT_DAILY_DIGEST_CRON = '0 20 * * 2-5';
+export function resolveScheduledDigestAction(
+  now: Date,
+): 'secretariat' | 'agent' | null {
+  const utcDay = now.getUTCDay(); // 0=Sun .. 6=Sat
+  const utcHour = now.getUTCHours();
+
+  if (utcDay >= 2 && utcDay <= 5) {
+    if (utcHour === 12 || utcHour === 17) return 'secretariat';
+    if (utcHour === 20) return 'agent';
+    return null;
+  }
+
+  if (utcDay === 6 && utcHour === 11) {
+    return 'secretariat';
+  }
+
+  return null;
+}
 
 export async function handleScheduledNotifications(
   controller: ScheduledController,
   env: Bindings,
 ): Promise<void> {
+  const now = new Date(controller.scheduledTime || Date.now());
+  const action = resolveScheduledDigestAction(now);
+
+  if (!action) {
+    return;
+  }
+
   const appointmentsDaf = new D1AppointmentsDAF(env.DB);
   const agentsDaf = new D1PastoralAgentsDAF(env.DB);
   const pushSubscriptionsDaf = new D1PushSubscriptionsDAF(env.DB);
@@ -37,10 +64,8 @@ export async function handleScheduledNotifications(
     sendPushUseCase,
   );
 
-  const now = new Date(controller.scheduledTime || Date.now());
-
   try {
-    if (controller.cron === AGENT_DAILY_DIGEST_CRON) {
+    if (action === 'agent') {
       await digestUseCase.runAgentDailyDigest(now);
       return;
     }
