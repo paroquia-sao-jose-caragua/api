@@ -84,6 +84,9 @@ export class GetSiteVisitStatsUseCase {
       }
     }
 
+    const previousPeriodEnd = subtractDays(periodStart, 1);
+    const previousPeriodStart = subtractDays(previousPeriodEnd, periodDays - 1);
+
     const stats = await this.siteVisitsDaf.getStats({
       today,
       last7DaysStart,
@@ -91,6 +94,8 @@ export class GetSiteVisitStatsUseCase {
       periodStart,
       periodEnd,
       periodDays,
+      previousPeriodStart,
+      previousPeriodEnd,
     });
 
     return { stats };

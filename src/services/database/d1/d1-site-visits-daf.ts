@@ -115,6 +115,8 @@ export class D1SiteVisitsDAF implements SiteVisitsDAF {
       totalPvRes,
       dailyVisitsRes,
       dailyPvRes,
+      prevVisitsRes,
+      prevPvRes,
       deviceRes,
       topPathsRes,
     ] = await Promise.all([
@@ -193,6 +195,22 @@ export class D1SiteVisitsDAF implements SiteVisitsDAF {
         .all<DailyPageViewsRow>(),
       this.d1
         .prepare(
+          `SELECT COUNT(*) as unique_count, COALESCE(SUM(visit_count), 0) as access_count
+           FROM site_visits
+           WHERE visit_date >= ? AND visit_date <= ?`,
+        )
+        .bind(query.previousPeriodStart, query.previousPeriodEnd)
+        .first<VisitSummaryRow>(),
+      this.d1
+        .prepare(
+          `SELECT COALESCE(SUM(view_count), 0) as page_views
+           FROM site_page_views
+           WHERE visit_date >= ? AND visit_date <= ?`,
+        )
+        .bind(query.previousPeriodStart, query.previousPeriodEnd)
+        .first<PageViewsSummaryRow>(),
+      this.d1
+        .prepare(
           `SELECT device_type, COALESCE(SUM(visit_count), 0) as access_count
            FROM site_visits
            WHERE visit_date >= ? AND visit_date <= ?
@@ -257,6 +275,10 @@ export class D1SiteVisitsDAF implements SiteVisitsDAF {
       count: Number(row.view_count) || 0,
     }));
 
+    const periodUniqueCount = dailySeries.reduce((acc, d) => acc + d.uniqueCount, 0);
+    const periodAccessCount = dailySeries.reduce((acc, d) => acc + d.totalCount, 0);
+    const periodPageViews = dailySeries.reduce((acc, d) => acc + d.pageViews, 0);
+
     return {
       todayCount: Number(todayVisitsRes?.unique_count) || 0,
       last7DaysCount: Number(last7VisitsRes?.unique_count) || 0,
@@ -271,6 +293,12 @@ export class D1SiteVisitsDAF implements SiteVisitsDAF {
       currentMonthPageViews: Number(monthPvRes?.page_views) || 0,
       totalPageViews: Number(totalPvRes?.page_views) || 0,
       periodDays: query.periodDays,
+      periodUniqueCount,
+      periodAccessCount,
+      periodPageViews,
+      previousUniqueCount: Number(prevVisitsRes?.unique_count) || 0,
+      previousAccessCount: Number(prevVisitsRes?.access_count) || 0,
+      previousPageViews: Number(prevPvRes?.page_views) || 0,
       dailySeries,
       deviceBreakdown,
       topPaths,
