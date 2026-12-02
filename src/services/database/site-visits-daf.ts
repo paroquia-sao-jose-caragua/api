@@ -20,6 +20,8 @@ export interface GetSiteVisitStatsQuery {
   periodStart: string;
   periodEnd: string;
   periodDays: number;
+  previousPeriodStart: string;
+  previousPeriodEnd: string;
 }
 
 export interface SiteVisitsDAF {

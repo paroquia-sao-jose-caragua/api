@@ -34,7 +34,7 @@ export class D1EventSchedulesDAF implements EventSchedulesDAF {
         title: string | null;
         type: EventSchedule['type'];
         massType: EventSchedule['massType'] | null;
-        isPrecept: boolean | null;
+        isPrecept: number | boolean | null;
         eventDate: string;
         startTime: string;
         endTime: string | null;
@@ -54,7 +54,10 @@ export class D1EventSchedulesDAF implements EventSchedulesDAF {
       title: eventSchedule.title ?? undefined,
       type: eventSchedule.type,
       massType: eventSchedule.massType ?? undefined,
-      isPrecept: eventSchedule.isPrecept ?? undefined,
+      isPrecept:
+        eventSchedule.isPrecept !== null
+          ? Boolean(eventSchedule.isPrecept)
+          : undefined,
       eventDate: eventSchedule.eventDate,
       startTime: eventSchedule.startTime,
       endTime: eventSchedule.endTime ?? undefined,
@@ -91,7 +94,7 @@ export class D1EventSchedulesDAF implements EventSchedulesDAF {
         title: string | null;
         type: EventSchedule['type'];
         massType: EventSchedule['massType'] | null;
-        isPrecept: boolean | null;
+        isPrecept: number | boolean | null;
         eventDate: string;
         startTime: string;
         endTime: string | null;
@@ -107,7 +110,10 @@ export class D1EventSchedulesDAF implements EventSchedulesDAF {
       title: eventSchedule.title ?? undefined,
       type: eventSchedule.type,
       massType: eventSchedule.massType ?? undefined,
-      isPrecept: eventSchedule.isPrecept ?? undefined,
+      isPrecept:
+        eventSchedule.isPrecept !== null
+          ? Boolean(eventSchedule.isPrecept)
+          : undefined,
       eventDate: eventSchedule.eventDate,
       startTime: eventSchedule.startTime,
       endTime: eventSchedule.endTime ?? undefined,
@@ -157,7 +163,7 @@ export class D1EventSchedulesDAF implements EventSchedulesDAF {
         title ?? null,
         type,
         massType ?? null,
-        isPrecept ?? null,
+        isPrecept === undefined ? null : isPrecept ? 1 : 0,
         eventDate,
         startTime,
         endTime ?? null,
@@ -192,7 +198,11 @@ export class D1EventSchedulesDAF implements EventSchedulesDAF {
         eventSchedule.title ?? null,
         eventSchedule.type,
         eventSchedule.massType ?? null,
-        eventSchedule.isPrecept ?? null,
+        eventSchedule.isPrecept === undefined
+          ? null
+          : eventSchedule.isPrecept
+            ? 1
+            : 0,
         eventSchedule.eventDate,
         eventSchedule.startTime,
         eventSchedule.endTime ?? null,

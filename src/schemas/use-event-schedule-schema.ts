@@ -47,7 +47,11 @@ export function useEventScheduleSchema(t: TranslatorFn) {
       massType: z
         .enum(['ordinary', 'devotional', 'solemnity', 'sacramental'])
         .optional(),
-      isPrecept: z.boolean().optional(),
+      isPrecept: z.preprocess((val) => {
+        if (val === 1) return true;
+        if (val === 0) return false;
+        return val;
+      }, z.boolean().optional()),
       eventDate: z.string(t('required-field')).refine(
         (date) => {
           return !Number.isNaN(Date.parse(date));

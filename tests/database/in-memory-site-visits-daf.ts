@@ -107,6 +107,16 @@ export class InMemorySiteVisitsDAF implements SiteVisitsDAF {
     const pvInPeriod = this.pageViews.filter(
       (p) => p.visitDate >= query.periodStart && p.visitDate <= query.periodEnd,
     );
+    const inPreviousPeriod = this.items.filter(
+      (i) =>
+        i.visitDate >= query.previousPeriodStart &&
+        i.visitDate <= query.previousPeriodEnd,
+    );
+    const pvInPreviousPeriod = this.pageViews.filter(
+      (p) =>
+        p.visitDate >= query.previousPeriodStart &&
+        p.visitDate <= query.previousPeriodEnd,
+    );
 
     const dailyVisitsMap = new Map<string, { unique: number; access: number }>();
     const deviceBreakdown: DeviceBreakdown = {
@@ -164,6 +174,12 @@ export class InMemorySiteVisitsDAF implements SiteVisitsDAF {
       currentMonthPageViews: sumPv(monthPv),
       totalPageViews: sumPv(this.pageViews),
       periodDays: query.periodDays,
+      periodUniqueCount: inPeriod.length,
+      periodAccessCount: sumAccess(inPeriod),
+      periodPageViews: sumPv(pvInPeriod),
+      previousUniqueCount: inPreviousPeriod.length,
+      previousAccessCount: sumAccess(inPreviousPeriod),
+      previousPageViews: sumPv(pvInPreviousPeriod),
       dailySeries,
       deviceBreakdown,
       topPaths,
