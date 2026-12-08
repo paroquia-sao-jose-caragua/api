@@ -20,23 +20,31 @@ describe('Edit Notice Use Case', () => {
     await noticesDaf.create({
       id: 'notice-1',
       title: 'Título antigo',
+      summary: 'Resumo antigo',
       description: 'Descrição antiga',
-      variant: 'info',
+      category: 'Comunicado',
+      imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
       pinned: false,
       active: true,
+      startsAt: '2026-12-01T03:00:00.000Z',
+      endsAt: '2026-12-20T02:59:59.000Z',
       createdAt: new Date().toISOString(),
     });
 
     const { notice } = await sut.execute({
       id: 'notice-1',
       title: 'Título atualizado',
+      summary: 'Resumo atualizado',
       description: 'Descrição atualizada',
-      variant: 'alert',
+      category: 'Catequese',
+      imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
       pinned: true,
+      startsAt: '2026-12-01T03:00:00.000Z',
+      endsAt: '2026-12-25T02:59:59.000Z',
     });
 
     expect(notice.title).toBe('Título atualizado');
-    expect(notice.variant).toBe('alert');
+    expect(notice.category).toBe('Catequese');
     expect(notice.pinned).toBe(true);
     expect(notice.updatedAt).toEqual(expect.any(String));
   });
@@ -46,7 +54,12 @@ describe('Edit Notice Use Case', () => {
       sut.execute({
         id: 'non-existent',
         title: 'Título',
+        summary: 'Resumo',
         description: 'Descrição',
+        category: 'Comunicado',
+        imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+        startsAt: '2026-12-01T03:00:00.000Z',
+        endsAt: '2026-12-20T02:59:59.000Z',
       }),
     ).rejects.toBeInstanceOf(ResourceNotFoundError);
   });
@@ -55,10 +68,14 @@ describe('Edit Notice Use Case', () => {
     await noticesDaf.create({
       id: 'notice-1',
       title: 'Título',
+      summary: 'Resumo',
       description: 'Descrição',
-      variant: 'info',
+      category: 'Comunicado',
+      imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
       pinned: false,
       active: true,
+      startsAt: '2026-12-01T03:00:00.000Z',
+      endsAt: '2026-12-20T02:59:59.000Z',
       createdAt: new Date().toISOString(),
     });
 
@@ -66,8 +83,12 @@ describe('Edit Notice Use Case', () => {
       sut.execute({
         id: 'notice-1',
         title: 'Título',
+        summary: 'Resumo',
         description: 'Descrição',
+        category: 'Comunicado',
         imageId: 'missing-image-id',
+        startsAt: '2026-12-01T03:00:00.000Z',
+        endsAt: '2026-12-20T02:59:59.000Z',
       }),
     ).rejects.toBeInstanceOf(AttachmentNotFoundError);
   });

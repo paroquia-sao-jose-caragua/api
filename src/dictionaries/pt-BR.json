@@ -118,5 +118,8 @@
   "error-appointments-disabled": "Os agendamentos estão temporariamente suspensos pela paróquia.",
   "appointment-settings-updated-successfully": "Configurações de agendamento atualizadas com sucesso.",
   "appointment-updated-successfully": "Agendamento atualizado com sucesso.",
+  "error-notice-end-before-start": "A data de encerramento deve ser posterior à data de início da exibição.",
+  "error-notice-image-required": "O cartaz do aviso é obrigatório.",
+  "error-notice-invalid-image-format": "O cartaz deve ser uma imagem válida (JPEG, PNG ou WEBP).",
   "appointment-deleted-successfully": "Agendamento excluído com sucesso."
 }

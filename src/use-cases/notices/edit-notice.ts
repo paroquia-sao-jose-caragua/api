@@ -1,22 +1,27 @@
-import type { Notice, NoticeVariant } from '@/entities/notice';
+import type { Notice } from '@/entities/notice';
 import type { NoticesDAF } from '@/services/database/notices-daf';
 import type { AttachmentsDAF } from '@/services/database/attachments-daf';
 import { AttachmentNotFoundError } from '../errors/attachment-not-found-error';
 import { ResourceNotFoundError } from '../errors/resource-not-found-error';
 
+const ACCEPTED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
 interface EditNoticeRequest {
   id: string;
   title: string;
-  summary?: string | null;
+  summary: string;
   description: string;
-  variant?: NoticeVariant;
-  imageId?: string | null;
+  category: string;
+  imageId: string;
   actionText?: string | null;
   actionUrl?: string | null;
+  eventDate?: string | null;
+  eventTime?: string | null;
+  eventLocation?: string | null;
   pinned?: boolean;
   active?: boolean;
-  startsAt?: string | null;
-  endsAt?: string | null;
+  startsAt: string;
+  endsAt: string;
 }
 
 interface EditNoticeResponse {
@@ -35,27 +40,40 @@ export class EditNoticeUseCase {
       throw new ResourceNotFoundError();
     }
 
-    if (request.imageId && request.imageId !== existing.imageId) {
+    if (new Date(request.endsAt) <= new Date(request.startsAt)) {
+      throw new Error('INVALID_NOTICE_PERIOD');
+    }
+
+    if (request.imageId !== existing.imageId) {
       const image = await this.attachmentsDaf.findById(request.imageId);
       if (!image) {
         throw new AttachmentNotFoundError();
       }
+      if (!ACCEPTED_IMAGE_MIME_TYPES.includes(image.mimeType)) {
+        throw new Error('INVALID_NOTICE_IMAGE_FORMAT');
+      }
       await this.attachmentsDaf.save(image.id, { status: 'attached' });
+      if (existing.imageId) {
+        await this.attachmentsDaf.save(existing.imageId, { status: 'deleted' });
+      }
     }
 
     const updated: Notice = {
       ...existing,
       title: request.title,
-      summary: request.summary ?? null,
+      summary: request.summary,
       description: request.description,
-      variant: request.variant ?? existing.variant,
-      imageId: request.imageId ?? null,
+      category: request.category,
+      imageId: request.imageId,
       actionText: request.actionText ?? null,
       actionUrl: request.actionUrl ?? null,
+      eventDate: request.eventDate ?? null,
+      eventTime: request.eventTime ?? null,
+      eventLocation: request.eventLocation ?? null,
       pinned: request.pinned ?? existing.pinned,
       active: request.active ?? existing.active,
-      startsAt: request.startsAt ?? null,
-      endsAt: request.endsAt ?? null,
+      startsAt: request.startsAt,
+      endsAt: request.endsAt,
       updatedAt: new Date().toISOString(),
     };
 

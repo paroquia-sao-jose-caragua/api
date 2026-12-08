@@ -11,11 +11,15 @@ export const useImageSchema = (t: TranslatorFn) => {
       .refine((file) => file?.size <= 5 * 1024 * 1024, {
         message: t('file-too-large', { maxSize: '5MB' }), // 5MB limit
       })
-      .refine((file) => ['image/jpeg', 'image/png'].includes(file?.type), {
-        message: t('unsupported-file-format', {
-          formats: 'JPEG, PNG',
-        }),
-      }),
+      .refine(
+        (file) =>
+          ['image/jpeg', 'image/png', 'image/webp'].includes(file?.type),
+        {
+          message: t('unsupported-file-format', {
+            formats: 'JPEG, PNG, WEBP',
+          }),
+        },
+      ),
   });
 
   return imageSchema;

@@ -15,20 +15,28 @@ describe('List Notices Use Case', () => {
     await noticesDaf.create({
       id: 'notice-1',
       title: 'Normal recente',
+      summary: 'Resumo 1',
       description: 'Desc',
-      variant: 'info',
+      category: 'Comunicado',
+      imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
       pinned: false,
       active: true,
+      startsAt: '2026-11-20T03:00:00.000Z',
+      endsAt: '2026-12-20T02:59:59.000Z',
       createdAt: '2026-11-20T10:00:00.000Z',
     });
 
     await noticesDaf.create({
       id: 'notice-2',
       title: 'Fixado antigo',
+      summary: 'Resumo 2',
       description: 'Desc',
-      variant: 'alert',
+      category: 'Urgente',
+      imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
       pinned: true,
       active: false,
+      startsAt: '2026-11-10T03:00:00.000Z',
+      endsAt: '2026-12-10T02:59:59.000Z',
       createdAt: '2026-11-10T10:00:00.000Z',
     });
 

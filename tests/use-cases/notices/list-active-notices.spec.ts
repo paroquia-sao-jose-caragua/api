@@ -18,8 +18,10 @@ describe('List Active Notices Use Case', () => {
     await noticesDaf.create({
       id: 'active-valid',
       title: 'Aviso ativo',
+      summary: 'Resumo ativo',
       description: 'Válido',
-      variant: 'info',
+      category: 'Comunicado',
+      imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
       pinned: false,
       active: true,
       startsAt: past,
@@ -30,20 +32,27 @@ describe('List Active Notices Use Case', () => {
     await noticesDaf.create({
       id: 'inactive',
       title: 'Aviso inativo',
+      summary: 'Resumo inativo',
       description: 'Inativo',
-      variant: 'info',
+      category: 'Comunicado',
+      imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
       pinned: false,
       active: false,
+      startsAt: past,
+      endsAt: future,
       createdAt: new Date().toISOString(),
     });
 
     await noticesDaf.create({
       id: 'expired',
       title: 'Aviso expirado',
+      summary: 'Resumo expirado',
       description: 'Expirado',
-      variant: 'alert',
+      category: 'Urgente',
+      imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
       pinned: true,
       active: true,
+      startsAt: new Date(Date.now() - 172800000).toISOString(),
       endsAt: past,
       createdAt: new Date().toISOString(),
     });
@@ -51,11 +60,14 @@ describe('List Active Notices Use Case', () => {
     await noticesDaf.create({
       id: 'scheduled',
       title: 'Aviso futuro',
+      summary: 'Resumo futuro',
       description: 'Agendado',
-      variant: 'solemnity',
+      category: 'Solenidade',
+      imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
       pinned: false,
       active: true,
       startsAt: future,
+      endsAt: new Date(Date.now() + 172800000).toISOString(),
       createdAt: new Date().toISOString(),
     });
 

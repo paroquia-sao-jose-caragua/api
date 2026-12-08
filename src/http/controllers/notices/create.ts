@@ -40,6 +40,12 @@ export const createNotice: ControllerFn = async (c) => {
     if (err instanceof AttachmentNotFoundError) {
       return c.json({ message: t('error-cover-not-uploaded-yet') }, 400);
     }
+    if (err instanceof Error && err.message === 'INVALID_NOTICE_IMAGE_FORMAT') {
+      return c.json({ message: t('error-notice-invalid-image-format') }, 400);
+    }
+    if (err instanceof Error && err.message === 'INVALID_NOTICE_PERIOD') {
+      return c.json({ message: t('error-notice-end-before-start') }, 400);
+    }
     throw err;
   }
 };
