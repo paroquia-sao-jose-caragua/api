@@ -51,7 +51,7 @@ export const useNoticeSchema = (t: TranslatorFn) => {
         .max(255, t('error-max-length', { max: 255 }))
         .optional()
         .nullable(),
-      pinned: z.boolean().default(false),
+      sortOrder: z.number().int().min(0).optional(),
       active: z.boolean().default(true),
       startsAt: z.string().datetime(t('invalid-datetime')),
       endsAt: z.string().datetime(t('invalid-datetime')),
@@ -72,4 +72,10 @@ export const useNoticeSchema = (t: TranslatorFn) => {
         });
       }
     });
+};
+
+export const useReorderNoticesSchema = (t: TranslatorFn) => {
+  return z.object({
+    orderedIds: z.array(z.string().min(1, t('required-field'))),
+  });
 };

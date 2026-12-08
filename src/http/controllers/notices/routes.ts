@@ -6,6 +6,7 @@ import { deleteNotice } from './delete';
 import { getNotice } from './get';
 import { listNotices } from './list';
 import { listActiveNotices } from './list-active';
+import { reorderNotices } from './reorder';
 
 const app = new Hono().basePath('/notices');
 
@@ -17,6 +18,7 @@ app.get('/:id', getNotice);
 app.use('*', verifyToken);
 app.get('/', listNotices);
 app.post('/', createNotice);
+app.put('/reorder', reorderNotices);
 app.put('/:id', editNotice);
 app.delete('/:id', deleteNotice);
 

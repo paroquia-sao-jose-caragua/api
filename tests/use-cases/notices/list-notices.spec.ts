@@ -11,15 +11,15 @@ describe('List Notices Use Case', () => {
     sut = new ListNoticesUseCase(noticesDaf);
   });
 
-  it('should list all notices ordered by pinned then createdAt desc', async () => {
+  it('should list all notices ordered by sortOrder asc then createdAt desc', async () => {
     await noticesDaf.create({
       id: 'notice-1',
-      title: 'Normal recente',
+      title: 'Segundo na ordem',
       summary: 'Resumo 1',
       description: 'Desc',
       category: 'Comunicado',
       imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
-      pinned: false,
+      sortOrder: 1,
       active: true,
       startsAt: '2026-11-20T03:00:00.000Z',
       endsAt: '2026-12-20T02:59:59.000Z',
@@ -28,12 +28,12 @@ describe('List Notices Use Case', () => {
 
     await noticesDaf.create({
       id: 'notice-2',
-      title: 'Fixado antigo',
+      title: 'Primeiro na ordem',
       summary: 'Resumo 2',
       description: 'Desc',
       category: 'Urgente',
       imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
-      pinned: true,
+      sortOrder: 0,
       active: false,
       startsAt: '2026-11-10T03:00:00.000Z',
       endsAt: '2026-12-10T02:59:59.000Z',

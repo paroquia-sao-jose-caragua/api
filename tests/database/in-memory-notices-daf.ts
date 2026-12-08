@@ -6,7 +6,7 @@ export class InMemoryNoticesDAF implements NoticesDAF {
 
   private sortNotices(list: Notice[]): Notice[] {
     return [...list].sort((a, b) => {
-      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+      if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
       return b.createdAt.localeCompare(a.createdAt);
     });
   }
@@ -44,5 +44,16 @@ export class InMemoryNoticesDAF implements NoticesDAF {
 
   async delete(id: string): Promise<void> {
     this.items = this.items.filter((item) => item.id !== id);
+  }
+
+  async reorder(orderedIds: string[]): Promise<void> {
+    const now = new Date().toISOString();
+    orderedIds.forEach((id, index) => {
+      const item = this.items.find((n) => n.id === id);
+      if (item) {
+        item.sortOrder = index;
+        item.updatedAt = now;
+      }
+    });
   }
 }

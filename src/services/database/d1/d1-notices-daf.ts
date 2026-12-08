@@ -13,7 +13,7 @@ type NoticeRow = {
   event_date: string | null;
   event_time: string | null;
   event_location: string | null;
-  pinned: number;
+  sort_order: number;
   active: number;
   starts_at: string | null;
   ends_at: string | null;
@@ -23,7 +23,7 @@ type NoticeRow = {
 
 const SELECT_NOTICE_FIELDS = `
   id, title, summary, description, category, image_id, action_text, action_url,
-  event_date, event_time, event_location, pinned, active, starts_at, ends_at,
+  event_date, event_time, event_location, sort_order, active, starts_at, ends_at,
   created_at, updated_at
 `;
 
@@ -47,7 +47,7 @@ export class D1NoticesDAF implements NoticesDAF {
       eventDate: row.event_date,
       eventTime: row.event_time,
       eventLocation: row.event_location,
-      pinned: Boolean(row.pinned),
+      sortOrder: row.sort_order ?? 0,
       active: Boolean(row.active),
       startsAt: row.starts_at ?? '',
       endsAt: row.ends_at ?? '',
@@ -75,7 +75,7 @@ export class D1NoticesDAF implements NoticesDAF {
       .prepare(
         `SELECT ${SELECT_NOTICE_FIELDS}
          FROM notices
-         ORDER BY pinned DESC, created_at DESC`,
+         ORDER BY sort_order ASC, created_at DESC`,
       )
       .all<NoticeRow>();
 
@@ -91,7 +91,7 @@ export class D1NoticesDAF implements NoticesDAF {
          WHERE active = 1
            AND (starts_at IS NULL OR starts_at <= ?)
            AND (ends_at IS NULL OR ends_at >= ?)
-         ORDER BY pinned DESC, created_at DESC`,
+         ORDER BY sort_order ASC, created_at DESC`,
       )
       .bind(now, now)
       .all<NoticeRow>();
@@ -104,7 +104,7 @@ export class D1NoticesDAF implements NoticesDAF {
       .prepare(
         `INSERT INTO notices
          (id, title, summary, description, category, image_id, action_text, action_url,
-          event_date, event_time, event_location, pinned, active, starts_at, ends_at, created_at)
+          event_date, event_time, event_location, sort_order, active, starts_at, ends_at, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
@@ -119,7 +119,7 @@ export class D1NoticesDAF implements NoticesDAF {
         notice.eventDate ?? null,
         notice.eventTime ?? null,
         notice.eventLocation ?? null,
-        notice.pinned ? 1 : 0,
+        notice.sortOrder,
         notice.active ? 1 : 0,
         notice.startsAt,
         notice.endsAt,
@@ -134,7 +134,7 @@ export class D1NoticesDAF implements NoticesDAF {
         `UPDATE notices
          SET title = ?, summary = ?, description = ?, category = ?, image_id = ?,
              action_text = ?, action_url = ?, event_date = ?, event_time = ?, event_location = ?,
-             pinned = ?, active = ?, starts_at = ?, ends_at = ?, updated_at = ?
+             sort_order = ?, active = ?, starts_at = ?, ends_at = ?, updated_at = ?
          WHERE id = ?`,
       )
       .bind(
@@ -148,7 +148,7 @@ export class D1NoticesDAF implements NoticesDAF {
         notice.eventDate ?? null,
         notice.eventTime ?? null,
         notice.eventLocation ?? null,
-        notice.pinned ? 1 : 0,
+        notice.sortOrder,
         notice.active ? 1 : 0,
         notice.startsAt,
         notice.endsAt,
@@ -160,5 +160,18 @@ export class D1NoticesDAF implements NoticesDAF {
 
   async delete(id: string): Promise<void> {
     await this.d1.prepare('DELETE FROM notices WHERE id = ?').bind(id).run();
+  }
+
+  async reorder(orderedIds: string[]): Promise<void> {
+    const now = new Date().toISOString();
+    const statements = orderedIds.map((id, index) =>
+      this.d1
+        .prepare('UPDATE notices SET sort_order = ?, updated_at = ? WHERE id = ?')
+        .bind(index, now, id),
+    );
+
+    if (statements.length > 0) {
+      await this.d1.batch(statements);
+    }
   }
 }
