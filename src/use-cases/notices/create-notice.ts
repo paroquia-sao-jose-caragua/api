@@ -17,7 +17,7 @@ interface CreateNoticeRequest {
   eventDate?: string | null;
   eventTime?: string | null;
   eventLocation?: string | null;
-  pinned?: boolean;
+  sortOrder?: number;
   active?: boolean;
   startsAt: string;
   endsAt: string;
@@ -61,7 +61,7 @@ export class CreateNoticeUseCase {
       eventDate: request.eventDate ?? null,
       eventTime: request.eventTime ?? null,
       eventLocation: request.eventLocation ?? null,
-      pinned: request.pinned ?? false,
+      sortOrder: request.sortOrder ?? 0,
       active: request.active ?? true,
       startsAt: request.startsAt,
       endsAt: request.endsAt,

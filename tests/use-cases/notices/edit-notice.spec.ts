@@ -24,7 +24,7 @@ describe('Edit Notice Use Case', () => {
       description: 'Descrição antiga',
       category: 'Comunicado',
       imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
-      pinned: false,
+      sortOrder: 0,
       active: true,
       startsAt: '2026-12-01T03:00:00.000Z',
       endsAt: '2026-12-20T02:59:59.000Z',
@@ -38,14 +38,14 @@ describe('Edit Notice Use Case', () => {
       description: 'Descrição atualizada',
       category: 'Catequese',
       imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
-      pinned: true,
+      sortOrder: 2,
       startsAt: '2026-12-01T03:00:00.000Z',
       endsAt: '2026-12-25T02:59:59.000Z',
     });
 
     expect(notice.title).toBe('Título atualizado');
     expect(notice.category).toBe('Catequese');
-    expect(notice.pinned).toBe(true);
+    expect(notice.sortOrder).toBe(2);
     expect(notice.updatedAt).toEqual(expect.any(String));
   });
 
@@ -72,7 +72,7 @@ describe('Edit Notice Use Case', () => {
       description: 'Descrição',
       category: 'Comunicado',
       imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
-      pinned: false,
+      sortOrder: 0,
       active: true,
       startsAt: '2026-12-01T03:00:00.000Z',
       endsAt: '2026-12-20T02:59:59.000Z',

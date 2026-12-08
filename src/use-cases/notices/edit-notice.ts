@@ -18,7 +18,7 @@ interface EditNoticeRequest {
   eventDate?: string | null;
   eventTime?: string | null;
   eventLocation?: string | null;
-  pinned?: boolean;
+  sortOrder?: number;
   active?: boolean;
   startsAt: string;
   endsAt: string;
@@ -70,7 +70,7 @@ export class EditNoticeUseCase {
       eventDate: request.eventDate ?? null,
       eventTime: request.eventTime ?? null,
       eventLocation: request.eventLocation ?? null,
-      pinned: request.pinned ?? existing.pinned,
+      sortOrder: request.sortOrder ?? existing.sortOrder,
       active: request.active ?? existing.active,
       startsAt: request.startsAt,
       endsAt: request.endsAt,

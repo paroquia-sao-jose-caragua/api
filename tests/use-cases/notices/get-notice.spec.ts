@@ -20,7 +20,7 @@ describe('Get Notice Use Case', () => {
       description: 'Detalhes completos',
       category: 'Comunicado',
       imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
-      pinned: false,
+      sortOrder: 0,
       active: true,
       startsAt: '2026-12-01T03:00:00.000Z',
       endsAt: '2026-12-20T02:59:59.000Z',
