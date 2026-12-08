@@ -1,4 +1,4 @@
-import type { Notice, NoticeVariant } from '@/entities/notice';
+import type { Notice } from '@/entities/notice';
 import type { NoticesDAF } from '../notices-daf';
 
 type NoticeRow = {
@@ -6,10 +6,13 @@ type NoticeRow = {
   title: string;
   summary: string | null;
   description: string;
-  variant: NoticeVariant;
+  category: string;
   image_id: string | null;
   action_text: string | null;
   action_url: string | null;
+  event_date: string | null;
+  event_time: string | null;
+  event_location: string | null;
   pinned: number;
   active: number;
   starts_at: string | null;
@@ -19,8 +22,9 @@ type NoticeRow = {
 };
 
 const SELECT_NOTICE_FIELDS = `
-  id, title, summary, description, variant, image_id, action_text, action_url,
-  pinned, active, starts_at, ends_at, created_at, updated_at
+  id, title, summary, description, category, image_id, action_text, action_url,
+  event_date, event_time, event_location, pinned, active, starts_at, ends_at,
+  created_at, updated_at
 `;
 
 export class D1NoticesDAF implements NoticesDAF {
@@ -34,16 +38,19 @@ export class D1NoticesDAF implements NoticesDAF {
     return {
       id: row.id,
       title: row.title,
-      summary: row.summary,
+      summary: row.summary ?? '',
       description: row.description,
-      variant: row.variant || 'info',
-      imageId: row.image_id,
+      category: row.category || 'Comunicado',
+      imageId: row.image_id ?? '',
       actionText: row.action_text,
       actionUrl: row.action_url,
+      eventDate: row.event_date,
+      eventTime: row.event_time,
+      eventLocation: row.event_location,
       pinned: Boolean(row.pinned),
       active: Boolean(row.active),
-      startsAt: row.starts_at,
-      endsAt: row.ends_at,
+      startsAt: row.starts_at ?? '',
+      endsAt: row.ends_at ?? '',
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     };
@@ -96,23 +103,26 @@ export class D1NoticesDAF implements NoticesDAF {
     await this.d1
       .prepare(
         `INSERT INTO notices
-         (id, title, summary, description, variant, image_id, action_text, action_url,
-          pinned, active, starts_at, ends_at, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         (id, title, summary, description, category, image_id, action_text, action_url,
+          event_date, event_time, event_location, pinned, active, starts_at, ends_at, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         notice.id,
         notice.title,
-        notice.summary ?? null,
+        notice.summary,
         notice.description,
-        notice.variant,
-        notice.imageId ?? null,
+        notice.category,
+        notice.imageId,
         notice.actionText ?? null,
         notice.actionUrl ?? null,
+        notice.eventDate ?? null,
+        notice.eventTime ?? null,
+        notice.eventLocation ?? null,
         notice.pinned ? 1 : 0,
         notice.active ? 1 : 0,
-        notice.startsAt ?? null,
-        notice.endsAt ?? null,
+        notice.startsAt,
+        notice.endsAt,
         notice.createdAt,
       )
       .run();
@@ -122,23 +132,26 @@ export class D1NoticesDAF implements NoticesDAF {
     await this.d1
       .prepare(
         `UPDATE notices
-         SET title = ?, summary = ?, description = ?, variant = ?, image_id = ?,
-             action_text = ?, action_url = ?, pinned = ?, active = ?,
-             starts_at = ?, ends_at = ?, updated_at = ?
+         SET title = ?, summary = ?, description = ?, category = ?, image_id = ?,
+             action_text = ?, action_url = ?, event_date = ?, event_time = ?, event_location = ?,
+             pinned = ?, active = ?, starts_at = ?, ends_at = ?, updated_at = ?
          WHERE id = ?`,
       )
       .bind(
         notice.title,
-        notice.summary ?? null,
+        notice.summary,
         notice.description,
-        notice.variant,
-        notice.imageId ?? null,
+        notice.category,
+        notice.imageId,
         notice.actionText ?? null,
         notice.actionUrl ?? null,
+        notice.eventDate ?? null,
+        notice.eventTime ?? null,
+        notice.eventLocation ?? null,
         notice.pinned ? 1 : 0,
         notice.active ? 1 : 0,
-        notice.startsAt ?? null,
-        notice.endsAt ?? null,
+        notice.startsAt,
+        notice.endsAt,
         notice.updatedAt ?? new Date().toISOString(),
         notice.id,
       )

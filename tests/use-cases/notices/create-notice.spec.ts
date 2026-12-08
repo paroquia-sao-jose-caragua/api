@@ -15,22 +15,6 @@ describe('Create Notice Use Case', () => {
     sut = new CreateNoticeUseCase(noticesDaf, attachmentsDaf);
   });
 
-  it('should create a notice without an image', async () => {
-    const { notice } = await sut.execute({
-      title: 'Inscrições Catequese 2027',
-      summary: 'Inscrições abertas na secretaria paroquial.',
-      description: 'As inscrições estarão abertas de segunda a sexta.',
-      variant: 'info',
-      pinned: true,
-      active: true,
-    });
-
-    expect(notice.id).toEqual(expect.any(String));
-    expect(notice.title).toBe('Inscrições Catequese 2027');
-    expect(notice.pinned).toBe(true);
-    expect(noticesDaf.items).toHaveLength(1);
-  });
-
   it('should create a notice with an attachment image and mark it attached', async () => {
     await attachmentsDaf.create({
       id: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
@@ -44,22 +28,82 @@ describe('Create Notice Use Case', () => {
 
     const { notice } = await sut.execute({
       title: 'Festa de São José',
+      summary: 'Programação completa da novena e festa.',
       description: 'Programação completa da novena.',
-      variant: 'solemnity',
+      category: 'Festa',
       imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+      eventDate: '19 de março',
+      eventTime: '19h30',
+      startsAt: '2026-12-01T03:00:00.000Z',
+      endsAt: '2026-12-20T02:59:59.000Z',
     });
 
     expect(notice.imageId).toBe('01ARZ3NDEKTSV4RRFFQ69G5FAV');
+    expect(notice.category).toBe('Festa');
+    expect(notice.eventDate).toBe('19 de março');
+    expect(notice.eventTime).toBe('19h30');
     const attachment = await attachmentsDaf.findById('01ARZ3NDEKTSV4RRFFQ69G5FAV');
     expect(attachment?.status).toBe('attached');
+  });
+
+  it('should reject invalid display period when endsAt <= startsAt', async () => {
+    await attachmentsDaf.create({
+      id: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+      filename: 'cartaz.png',
+      mimeType: 'image/png',
+      userId: 'user-1',
+      storageProvider: 'r2',
+      status: 'pending',
+      uploadedAt: new Date().toISOString(),
+    });
+
+    await expect(() =>
+      sut.execute({
+        title: 'Aviso inválido',
+        summary: 'Resumo do aviso',
+        description: 'Descrição do aviso.',
+        category: 'Comunicado',
+        imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+        startsAt: '2026-12-10T10:00:00.000Z',
+        endsAt: '2026-12-09T10:00:00.000Z',
+      }),
+    ).rejects.toThrow('INVALID_NOTICE_PERIOD');
+  });
+
+  it('should reject unsupported image mimeType', async () => {
+    await attachmentsDaf.create({
+      id: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+      filename: 'documento.pdf',
+      mimeType: 'application/pdf',
+      userId: 'user-1',
+      storageProvider: 'r2',
+      status: 'pending',
+      uploadedAt: new Date().toISOString(),
+    });
+
+    await expect(() =>
+      sut.execute({
+        title: 'Aviso com PDF',
+        summary: 'Resumo do aviso',
+        description: 'Descrição do aviso.',
+        category: 'Comunicado',
+        imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+        startsAt: '2026-12-01T03:00:00.000Z',
+        endsAt: '2026-12-20T02:59:59.000Z',
+      }),
+    ).rejects.toThrow('INVALID_NOTICE_IMAGE_FORMAT');
   });
 
   it('should throw AttachmentNotFoundError when imageId does not exist', async () => {
     await expect(() =>
       sut.execute({
         title: 'Aviso com imagem inválida',
+        summary: 'Resumo do aviso',
         description: 'Descrição do aviso.',
+        category: 'Comunicado',
         imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+        startsAt: '2026-12-01T03:00:00.000Z',
+        endsAt: '2026-12-20T02:59:59.000Z',
       }),
     ).rejects.toBeInstanceOf(AttachmentNotFoundError);
   });

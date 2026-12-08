@@ -1,21 +1,26 @@
-import type { Notice, NoticeVariant } from '@/entities/notice';
+import type { Notice } from '@/entities/notice';
 import type { NoticesDAF } from '@/services/database/notices-daf';
 import type { AttachmentsDAF } from '@/services/database/attachments-daf';
 import { AttachmentNotFoundError } from '../errors/attachment-not-found-error';
 import { ulid } from 'serverless-crypto-utils/id-generation';
 
+const ACCEPTED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
 interface CreateNoticeRequest {
   title: string;
-  summary?: string | null;
+  summary: string;
   description: string;
-  variant?: NoticeVariant;
-  imageId?: string | null;
+  category: string;
+  imageId: string;
   actionText?: string | null;
   actionUrl?: string | null;
+  eventDate?: string | null;
+  eventTime?: string | null;
+  eventLocation?: string | null;
   pinned?: boolean;
   active?: boolean;
-  startsAt?: string | null;
-  endsAt?: string | null;
+  startsAt: string;
+  endsAt: string;
 }
 
 interface CreateNoticeResponse {
@@ -29,27 +34,37 @@ export class CreateNoticeUseCase {
   ) {}
 
   async execute(request: CreateNoticeRequest): Promise<CreateNoticeResponse> {
-    if (request.imageId) {
-      const image = await this.attachmentsDaf.findById(request.imageId);
-      if (!image) {
-        throw new AttachmentNotFoundError();
-      }
-      await this.attachmentsDaf.save(image.id, { status: 'attached' });
+    const image = await this.attachmentsDaf.findById(request.imageId);
+    if (!image) {
+      throw new AttachmentNotFoundError();
     }
+
+    if (!ACCEPTED_IMAGE_MIME_TYPES.includes(image.mimeType)) {
+      throw new Error('INVALID_NOTICE_IMAGE_FORMAT');
+    }
+
+    if (new Date(request.endsAt) <= new Date(request.startsAt)) {
+      throw new Error('INVALID_NOTICE_PERIOD');
+    }
+
+    await this.attachmentsDaf.save(image.id, { status: 'attached' });
 
     const notice: Notice = {
       id: ulid(),
       title: request.title,
-      summary: request.summary ?? null,
+      summary: request.summary,
       description: request.description,
-      variant: request.variant ?? 'info',
-      imageId: request.imageId ?? null,
+      category: request.category,
+      imageId: request.imageId,
       actionText: request.actionText ?? null,
       actionUrl: request.actionUrl ?? null,
+      eventDate: request.eventDate ?? null,
+      eventTime: request.eventTime ?? null,
+      eventLocation: request.eventLocation ?? null,
       pinned: request.pinned ?? false,
       active: request.active ?? true,
-      startsAt: request.startsAt ?? null,
-      endsAt: request.endsAt ?? null,
+      startsAt: request.startsAt,
+      endsAt: request.endsAt,
       createdAt: new Date().toISOString(),
     };
 

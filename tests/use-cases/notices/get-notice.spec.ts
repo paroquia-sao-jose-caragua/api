@@ -16,10 +16,14 @@ describe('Get Notice Use Case', () => {
     await noticesDaf.create({
       id: 'notice-1',
       title: 'Aviso Paroquial',
+      summary: 'Resumo do aviso',
       description: 'Detalhes completos',
-      variant: 'info',
+      category: 'Comunicado',
+      imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
       pinned: false,
       active: true,
+      startsAt: '2026-12-01T03:00:00.000Z',
+      endsAt: '2026-12-20T02:59:59.000Z',
       createdAt: new Date().toISOString(),
     });
 

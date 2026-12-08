@@ -2,32 +2,74 @@ import type { TranslatorFn } from '@/dictionaries';
 import * as z from 'zod';
 
 export const useNoticeSchema = (t: TranslatorFn) => {
-  return z.object({
-    title: z
-      .string()
-      .min(1, t('required-field'))
-      .max(255, t('error-max-length', { max: 255 })),
-    summary: z
-      .string()
-      .max(500, t('error-max-length', { max: 500 }))
-      .optional()
-      .nullable(),
-    description: z.string().min(1, t('required-field')),
-    variant: z.enum(['alert', 'info', 'solemnity']).default('info'),
-    imageId: z.ulid(t('invalid-file-id')).optional().nullable(),
-    actionText: z
-      .string()
-      .max(100, t('error-max-length', { max: 100 }))
-      .optional()
-      .nullable(),
-    actionUrl: z
-      .string()
-      .max(500, t('error-max-length', { max: 500 }))
-      .optional()
-      .nullable(),
-    pinned: z.boolean().default(false),
-    active: z.boolean().default(true),
-    startsAt: z.string().datetime().optional().nullable(),
-    endsAt: z.string().datetime().optional().nullable(),
-  });
+  return z
+    .object({
+      title: z
+        .string()
+        .trim()
+        .min(1, t('required-field'))
+        .max(255, t('error-max-length', { max: 255 })),
+      summary: z
+        .string()
+        .trim()
+        .min(1, t('required-field'))
+        .max(500, t('error-max-length', { max: 500 })),
+      description: z.string().trim().min(1, t('required-field')),
+      category: z
+        .string()
+        .trim()
+        .min(1, t('required-field'))
+        .max(100, t('error-max-length', { max: 100 })),
+      imageId: z.ulid(t('invalid-file-id')),
+      actionText: z
+        .string()
+        .trim()
+        .max(100, t('error-max-length', { max: 100 }))
+        .optional()
+        .nullable(),
+      actionUrl: z
+        .string()
+        .trim()
+        .max(500, t('error-max-length', { max: 500 }))
+        .optional()
+        .nullable(),
+      eventDate: z
+        .string()
+        .trim()
+        .max(100, t('error-max-length', { max: 100 }))
+        .optional()
+        .nullable(),
+      eventTime: z
+        .string()
+        .trim()
+        .max(50, t('error-max-length', { max: 50 }))
+        .optional()
+        .nullable(),
+      eventLocation: z
+        .string()
+        .trim()
+        .max(255, t('error-max-length', { max: 255 }))
+        .optional()
+        .nullable(),
+      pinned: z.boolean().default(false),
+      active: z.boolean().default(true),
+      startsAt: z.string().datetime(t('invalid-datetime')),
+      endsAt: z.string().datetime(t('invalid-datetime')),
+    })
+    .superRefine((data, ctx) => {
+      const start = new Date(data.startsAt);
+      const end = new Date(data.endsAt);
+
+      if (
+        !Number.isNaN(start.getTime()) &&
+        !Number.isNaN(end.getTime()) &&
+        end <= start
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: t('error-notice-end-before-start'),
+          path: ['endsAt'],
+        });
+      }
+    });
 };
