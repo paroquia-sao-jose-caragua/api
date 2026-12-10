@@ -27,6 +27,7 @@ describe('Create Notice Use Case', () => {
     });
 
     const { notice } = await sut.execute({
+      scope: 'diocesan',
       title: 'Festa de São José',
       summary: 'Programação completa da novena e festa.',
       description: 'Programação completa da novena.',
@@ -39,6 +40,7 @@ describe('Create Notice Use Case', () => {
     });
 
     expect(notice.imageId).toBe('01ARZ3NDEKTSV4RRFFQ69G5FAV');
+    expect(notice.scope).toBe('diocesan');
     expect(notice.category).toBe('Festa');
     expect(notice.eventDate).toBe('19 de março');
     expect(notice.eventTime).toBe('19h30');

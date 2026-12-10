@@ -1,8 +1,9 @@
-import type { Notice } from '@/entities/notice';
+import type { Notice, NoticeScope } from '@/entities/notice';
 import type { NoticesDAF } from '../notices-daf';
 
 type NoticeRow = {
   id: string;
+  scope: NoticeScope | null;
   title: string;
   summary: string | null;
   description: string;
@@ -22,7 +23,7 @@ type NoticeRow = {
 };
 
 const SELECT_NOTICE_FIELDS = `
-  id, title, summary, description, category, image_id, action_text, action_url,
+  id, scope, title, summary, description, category, image_id, action_text, action_url,
   event_date, event_time, event_location, sort_order, active, starts_at, ends_at,
   created_at, updated_at
 `;
@@ -37,6 +38,7 @@ export class D1NoticesDAF implements NoticesDAF {
   private mapRowToEntity(row: NoticeRow): Notice {
     return {
       id: row.id,
+      scope: row.scope || 'parish',
       title: row.title,
       summary: row.summary ?? '',
       description: row.description,
@@ -103,12 +105,13 @@ export class D1NoticesDAF implements NoticesDAF {
     await this.d1
       .prepare(
         `INSERT INTO notices
-         (id, title, summary, description, category, image_id, action_text, action_url,
+         (id, scope, title, summary, description, category, image_id, action_text, action_url,
           event_date, event_time, event_location, sort_order, active, starts_at, ends_at, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         notice.id,
+        notice.scope,
         notice.title,
         notice.summary,
         notice.description,
@@ -132,12 +135,13 @@ export class D1NoticesDAF implements NoticesDAF {
     await this.d1
       .prepare(
         `UPDATE notices
-         SET title = ?, summary = ?, description = ?, category = ?, image_id = ?,
+         SET scope = ?, title = ?, summary = ?, description = ?, category = ?, image_id = ?,
              action_text = ?, action_url = ?, event_date = ?, event_time = ?, event_location = ?,
              sort_order = ?, active = ?, starts_at = ?, ends_at = ?, updated_at = ?
          WHERE id = ?`,
       )
       .bind(
+        notice.scope,
         notice.title,
         notice.summary,
         notice.description,

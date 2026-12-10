@@ -1,4 +1,4 @@
-import type { Notice } from '@/entities/notice';
+import type { Notice, NoticeScope } from '@/entities/notice';
 import type { NoticesDAF } from '@/services/database/notices-daf';
 import type { AttachmentsDAF } from '@/services/database/attachments-daf';
 import { AttachmentNotFoundError } from '../errors/attachment-not-found-error';
@@ -8,6 +8,7 @@ const ACCEPTED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 interface EditNoticeRequest {
   id: string;
+  scope?: NoticeScope;
   title: string;
   summary: string;
   description: string;
@@ -60,6 +61,7 @@ export class EditNoticeUseCase {
 
     const updated: Notice = {
       ...existing,
+      scope: request.scope ?? existing.scope,
       title: request.title,
       summary: request.summary,
       description: request.description,

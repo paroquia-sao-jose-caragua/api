@@ -20,6 +20,7 @@ describe('Reorder Notices Use Case', () => {
 
     await noticesDaf.create({
       id: 'notice-a',
+      scope: 'parish',
       title: 'Aviso A',
       summary: 'Resumo A',
       description: 'Desc A',
@@ -34,6 +35,7 @@ describe('Reorder Notices Use Case', () => {
 
     await noticesDaf.create({
       id: 'notice-b',
+      scope: 'diocesan',
       title: 'Aviso B',
       summary: 'Resumo B',
       description: 'Desc B',
@@ -48,6 +50,7 @@ describe('Reorder Notices Use Case', () => {
 
     await noticesDaf.create({
       id: 'notice-c',
+      scope: 'parish',
       title: 'Aviso C',
       summary: 'Resumo C',
       description: 'Desc C',

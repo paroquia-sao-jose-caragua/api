@@ -15,6 +15,7 @@ describe('Delete Notice Use Case', () => {
   it('should delete an existing notice', async () => {
     await noticesDaf.create({
       id: 'notice-1',
+      scope: 'parish',
       title: 'Aviso',
       summary: 'Resumo',
       description: 'Descrição',

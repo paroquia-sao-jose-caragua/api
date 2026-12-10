@@ -17,6 +17,7 @@ describe('List Active Notices Use Case', () => {
 
     await noticesDaf.create({
       id: 'active-valid',
+      scope: 'parish',
       title: 'Aviso ativo',
       summary: 'Resumo ativo',
       description: 'Válido',
@@ -31,6 +32,7 @@ describe('List Active Notices Use Case', () => {
 
     await noticesDaf.create({
       id: 'inactive',
+      scope: 'parish',
       title: 'Aviso inativo',
       summary: 'Resumo inativo',
       description: 'Inativo',
@@ -45,6 +47,7 @@ describe('List Active Notices Use Case', () => {
 
     await noticesDaf.create({
       id: 'expired',
+      scope: 'parish',
       title: 'Aviso expirado',
       summary: 'Resumo expirado',
       description: 'Expirado',
@@ -59,6 +62,7 @@ describe('List Active Notices Use Case', () => {
 
     await noticesDaf.create({
       id: 'scheduled',
+      scope: 'parish',
       title: 'Aviso futuro',
       summary: 'Resumo futuro',
       description: 'Agendado',
