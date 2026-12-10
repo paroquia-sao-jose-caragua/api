@@ -15,6 +15,7 @@ export const useNoticeSchema = (t: TranslatorFn) => {
         .min(1, t('required-field'))
         .max(500, t('error-max-length', { max: 500 })),
       description: z.string().trim().min(1, t('required-field')),
+      scope: z.enum(['parish', 'diocesan']).default('parish'),
       category: z
         .string()
         .trim()

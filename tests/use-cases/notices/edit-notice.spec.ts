@@ -19,6 +19,7 @@ describe('Edit Notice Use Case', () => {
   it('should edit an existing notice', async () => {
     await noticesDaf.create({
       id: 'notice-1',
+      scope: 'parish',
       title: 'Título antigo',
       summary: 'Resumo antigo',
       description: 'Descrição antiga',
@@ -67,6 +68,7 @@ describe('Edit Notice Use Case', () => {
   it('should throw AttachmentNotFoundError if new imageId does not exist', async () => {
     await noticesDaf.create({
       id: 'notice-1',
+      scope: 'parish',
       title: 'Título',
       summary: 'Resumo',
       description: 'Descrição',

@@ -1,4 +1,4 @@
-import type { Notice } from '@/entities/notice';
+import type { Notice, NoticeScope } from '@/entities/notice';
 import type { NoticesDAF } from '@/services/database/notices-daf';
 import type { AttachmentsDAF } from '@/services/database/attachments-daf';
 import { AttachmentNotFoundError } from '../errors/attachment-not-found-error';
@@ -7,6 +7,7 @@ import { ulid } from 'serverless-crypto-utils/id-generation';
 const ACCEPTED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 interface CreateNoticeRequest {
+  scope?: NoticeScope;
   title: string;
   summary: string;
   description: string;
@@ -51,6 +52,7 @@ export class CreateNoticeUseCase {
 
     const notice: Notice = {
       id: ulid(),
+      scope: request.scope ?? 'parish',
       title: request.title,
       summary: request.summary,
       description: request.description,

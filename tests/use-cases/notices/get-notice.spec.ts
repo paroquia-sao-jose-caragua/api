@@ -15,6 +15,7 @@ describe('Get Notice Use Case', () => {
   it('should return an existing notice', async () => {
     await noticesDaf.create({
       id: 'notice-1',
+      scope: 'parish',
       title: 'Aviso Paroquial',
       summary: 'Resumo do aviso',
       description: 'Detalhes completos',

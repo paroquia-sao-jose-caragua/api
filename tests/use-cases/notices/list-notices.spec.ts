@@ -14,6 +14,7 @@ describe('List Notices Use Case', () => {
   it('should list all notices ordered by sortOrder asc then createdAt desc', async () => {
     await noticesDaf.create({
       id: 'notice-1',
+      scope: 'parish',
       title: 'Segundo na ordem',
       summary: 'Resumo 1',
       description: 'Desc',
@@ -28,6 +29,7 @@ describe('List Notices Use Case', () => {
 
     await noticesDaf.create({
       id: 'notice-2',
+      scope: 'diocesan',
       title: 'Primeiro na ordem',
       summary: 'Resumo 2',
       description: 'Desc',
