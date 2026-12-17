@@ -21,7 +21,17 @@ export const useNoticeSchema = (t: TranslatorFn) => {
         .trim()
         .min(1, t('required-field'))
         .max(100, t('error-max-length', { max: 100 })),
-      imageId: z.ulid(t('invalid-file-id')),
+      // '' ou null removem a imagem; campo ausente mantém a atual na edição
+      imageId: z
+        .union([z.ulid(), z.literal('')], t('invalid-file-id'))
+        .optional()
+        .nullable(),
+      coverImageId: z
+        .union([z.ulid(), z.literal('')], t('invalid-file-id'))
+        .optional()
+        .nullable(),
+      coverPosition: z.enum(['top', 'center', 'bottom']).optional(),
+      featured: z.boolean().optional(),
       actionText: z
         .string()
         .trim()

@@ -2,7 +2,7 @@ import { makeListActiveNoticesUseCase } from '@/use-cases/factories/notices/make
 
 export const listActiveNotices: ControllerFn = async (c) => {
   const listActiveUseCase = makeListActiveNoticesUseCase(c);
-  const { notices } = await listActiveUseCase.execute();
+  const { notices, featuredId } = await listActiveUseCase.execute();
 
-  return c.json({ notices });
+  return c.json({ notices, featuredId });
 };
