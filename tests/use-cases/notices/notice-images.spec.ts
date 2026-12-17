@@ -14,7 +14,6 @@ const data = {
   title: 'Aviso',
   summary: 'Resumo',
   description: 'Descrição',
-  category: 'Comunicado',
   startsAt: '2026-12-01T03:00:00.000Z',
   endsAt: '2026-12-20T02:59:59.000Z',
 };

@@ -16,11 +16,6 @@ export const useNoticeSchema = (t: TranslatorFn) => {
         .max(500, t('error-max-length', { max: 500 })),
       description: z.string().trim().min(1, t('required-field')),
       scope: z.enum(['parish', 'diocesan']).default('parish'),
-      category: z
-        .string()
-        .trim()
-        .min(1, t('required-field'))
-        .max(100, t('error-max-length', { max: 100 })),
       // '' ou null removem a imagem; campo ausente mantém a atual na edição
       imageId: z
         .union([z.ulid(), z.literal('')], t('invalid-file-id'))

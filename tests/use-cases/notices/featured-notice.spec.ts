@@ -13,7 +13,6 @@ function makeNotice(id: string, override: Partial<Notice> = {}): Notice {
     title: id,
     summary: 'Resumo',
     description: 'Descrição',
-    category: 'Comunicado',
     imageId: '',
     coverImageId: null,
     coverPosition: 'center',

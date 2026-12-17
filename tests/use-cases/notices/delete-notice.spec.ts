@@ -19,7 +19,6 @@ describe('Delete Notice Use Case', () => {
       title: 'Aviso',
       summary: 'Resumo',
       description: 'Descrição',
-      category: 'Comunicado',
       imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
       sortOrder: 0,
       coverImageId: null,

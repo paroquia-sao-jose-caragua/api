@@ -19,7 +19,6 @@ describe('Get Notice Use Case', () => {
       title: 'Aviso Paroquial',
       summary: 'Resumo do aviso',
       description: 'Detalhes completos',
-      category: 'Comunicado',
       imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
       sortOrder: 0,
       coverImageId: null,

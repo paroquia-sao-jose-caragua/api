@@ -31,7 +31,6 @@ describe('Create Notice Use Case', () => {
       title: 'Festa de São José',
       summary: 'Programação completa da novena e festa.',
       description: 'Programação completa da novena.',
-      category: 'Festa',
       imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
       eventDate: '19 de março',
       eventTime: '19h30',
@@ -41,7 +40,6 @@ describe('Create Notice Use Case', () => {
 
     expect(notice.imageId).toBe('01ARZ3NDEKTSV4RRFFQ69G5FAV');
     expect(notice.scope).toBe('diocesan');
-    expect(notice.category).toBe('Festa');
     expect(notice.eventDate).toBe('19 de março');
     expect(notice.eventTime).toBe('19h30');
     const attachment = await attachmentsDaf.findById('01ARZ3NDEKTSV4RRFFQ69G5FAV');
@@ -64,7 +62,6 @@ describe('Create Notice Use Case', () => {
         title: 'Aviso inválido',
         summary: 'Resumo do aviso',
         description: 'Descrição do aviso.',
-        category: 'Comunicado',
         imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
         startsAt: '2026-12-10T10:00:00.000Z',
         endsAt: '2026-12-09T10:00:00.000Z',
@@ -88,7 +85,6 @@ describe('Create Notice Use Case', () => {
         title: 'Aviso com PDF',
         summary: 'Resumo do aviso',
         description: 'Descrição do aviso.',
-        category: 'Comunicado',
         imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
         startsAt: '2026-12-01T03:00:00.000Z',
         endsAt: '2026-12-20T02:59:59.000Z',
@@ -102,7 +98,6 @@ describe('Create Notice Use Case', () => {
         title: 'Aviso com imagem inválida',
         summary: 'Resumo do aviso',
         description: 'Descrição do aviso.',
-        category: 'Comunicado',
         imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
         startsAt: '2026-12-01T03:00:00.000Z',
         endsAt: '2026-12-20T02:59:59.000Z',

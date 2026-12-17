@@ -11,7 +11,6 @@ type NoticeRow = {
   title: string;
   summary: string | null;
   description: string;
-  category: string;
   image_id: string | null;
   cover_image_id: string | null;
   cover_position: NoticeCoverPosition;
@@ -30,7 +29,7 @@ type NoticeRow = {
 };
 
 const SELECT_NOTICE_FIELDS = `
-  id, scope, title, summary, description, category, image_id, action_text, action_url,
+  id, scope, title, summary, description, image_id, action_text, action_url,
   event_date, event_time, event_location, sort_order, active, starts_at, ends_at,
   created_at, updated_at, cover_image_id, cover_position, featured
 `;
@@ -49,7 +48,6 @@ export class D1NoticesDAF implements NoticesDAF {
       title: row.title,
       summary: row.summary ?? '',
       description: row.description,
-      category: row.category || 'Comunicado',
       imageId: row.image_id ?? '',
       coverImageId: row.cover_image_id,
       coverPosition: row.cover_position,
@@ -115,10 +113,10 @@ export class D1NoticesDAF implements NoticesDAF {
     const insert = this.d1
       .prepare(
         `INSERT INTO notices
-         (id, scope, title, summary, description, category, image_id, action_text, action_url,
+         (id, scope, title, summary, description, image_id, action_text, action_url,
           event_date, event_time, event_location, sort_order, active, starts_at, ends_at, created_at,
           cover_image_id, cover_position, featured)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         notice.id,
@@ -126,7 +124,6 @@ export class D1NoticesDAF implements NoticesDAF {
         notice.title,
         notice.summary,
         notice.description,
-        notice.category,
         notice.imageId || null,
         notice.actionText ?? null,
         notice.actionUrl ?? null,
@@ -150,7 +147,7 @@ export class D1NoticesDAF implements NoticesDAF {
     const update = this.d1
       .prepare(
         `UPDATE notices
-         SET scope = ?, title = ?, summary = ?, description = ?, category = ?, image_id = ?,
+         SET scope = ?, title = ?, summary = ?, description = ?, image_id = ?,
              action_text = ?, action_url = ?, event_date = ?, event_time = ?, event_location = ?,
              sort_order = ?, active = ?, starts_at = ?, ends_at = ?, updated_at = ?,
              cover_image_id = ?, cover_position = ?, featured = ?
@@ -161,7 +158,6 @@ export class D1NoticesDAF implements NoticesDAF {
         notice.title,
         notice.summary,
         notice.description,
-        notice.category,
         notice.imageId || null,
         notice.actionText ?? null,
         notice.actionUrl ?? null,

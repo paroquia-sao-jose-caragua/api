@@ -14,7 +14,6 @@ interface EditNoticeRequest {
   title: string;
   summary: string;
   description: string;
-  category: string;
   imageId?: string | null;
   coverImageId?: string | null;
   coverPosition?: NoticeCoverPosition;
@@ -69,7 +68,6 @@ export class EditNoticeUseCase {
       title: request.title,
       summary: request.summary,
       description: request.description,
-      category: request.category,
       imageId,
       coverImageId,
       coverPosition: request.coverPosition ?? existing.coverPosition,

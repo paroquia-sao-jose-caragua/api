@@ -23,7 +23,6 @@ describe('Edit Notice Use Case', () => {
       title: 'Título antigo',
       summary: 'Resumo antigo',
       description: 'Descrição antiga',
-      category: 'Comunicado',
       imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
       sortOrder: 0,
       coverImageId: null,
@@ -40,7 +39,6 @@ describe('Edit Notice Use Case', () => {
       title: 'Título atualizado',
       summary: 'Resumo atualizado',
       description: 'Descrição atualizada',
-      category: 'Catequese',
       imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
       sortOrder: 2,
       startsAt: '2026-12-01T03:00:00.000Z',
@@ -48,7 +46,6 @@ describe('Edit Notice Use Case', () => {
     });
 
     expect(notice.title).toBe('Título atualizado');
-    expect(notice.category).toBe('Catequese');
     expect(notice.sortOrder).toBe(2);
     expect(notice.updatedAt).toEqual(expect.any(String));
   });
@@ -60,7 +57,6 @@ describe('Edit Notice Use Case', () => {
         title: 'Título',
         summary: 'Resumo',
         description: 'Descrição',
-        category: 'Comunicado',
         imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
         startsAt: '2026-12-01T03:00:00.000Z',
         endsAt: '2026-12-20T02:59:59.000Z',
@@ -75,7 +71,6 @@ describe('Edit Notice Use Case', () => {
       title: 'Título',
       summary: 'Resumo',
       description: 'Descrição',
-      category: 'Comunicado',
       imageId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
       sortOrder: 0,
       coverImageId: null,
@@ -93,7 +88,6 @@ describe('Edit Notice Use Case', () => {
         title: 'Título',
         summary: 'Resumo',
         description: 'Descrição',
-        category: 'Comunicado',
         imageId: 'missing-image-id',
         startsAt: '2026-12-01T03:00:00.000Z',
         endsAt: '2026-12-20T02:59:59.000Z',
