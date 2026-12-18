@@ -18,6 +18,8 @@ export const getAttachment: ControllerFn = async (c) => {
       object.httpMetadata?.contentType || 'application/octet-stream',
     );
 
+    c.header('Cache-Control', 'public, max-age=31536000, immutable');
+
     return c.body(object.body);
   } catch (err) {
     if (err instanceof ResourceNotFoundError) {
