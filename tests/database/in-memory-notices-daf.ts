@@ -11,6 +11,13 @@ export class InMemoryNoticesDAF implements NoticesDAF {
     });
   }
 
+  private unsetOtherFeatured(notice: Notice): void {
+    if (!notice.featured) return;
+    this.items = this.items.map((item) =>
+      item.id === notice.id ? item : { ...item, featured: false },
+    );
+  }
+
   async findById(id: string): Promise<Notice | null> {
     const notice = this.items.find((item) => item.id === id);
     return notice ?? null;
@@ -32,12 +39,14 @@ export class InMemoryNoticesDAF implements NoticesDAF {
   }
 
   async create(notice: Notice): Promise<void> {
+    this.unsetOtherFeatured(notice);
     this.items.push(notice);
   }
 
   async save(notice: Notice): Promise<void> {
     const index = this.items.findIndex((item) => item.id === notice.id);
     if (index >= 0) {
+      this.unsetOtherFeatured(notice);
       this.items[index] = notice;
     }
   }

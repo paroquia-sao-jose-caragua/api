@@ -1,4 +1,8 @@
-import type { Notice, NoticeScope } from '@/entities/notice';
+import type {
+  Notice,
+  NoticeCoverPosition,
+  NoticeScope,
+} from '@/entities/notice';
 import type { NoticesDAF } from '../notices-daf';
 
 type NoticeRow = {
@@ -7,14 +11,16 @@ type NoticeRow = {
   title: string;
   summary: string | null;
   description: string;
-  category: string;
   image_id: string | null;
+  cover_image_id: string | null;
+  cover_position: NoticeCoverPosition;
   action_text: string | null;
   action_url: string | null;
   event_date: string | null;
   event_time: string | null;
   event_location: string | null;
   sort_order: number;
+  featured: number;
   active: number;
   starts_at: string | null;
   ends_at: string | null;
@@ -23,9 +29,9 @@ type NoticeRow = {
 };
 
 const SELECT_NOTICE_FIELDS = `
-  id, scope, title, summary, description, category, image_id, action_text, action_url,
+  id, scope, title, summary, description, image_id, action_text, action_url,
   event_date, event_time, event_location, sort_order, active, starts_at, ends_at,
-  created_at, updated_at
+  created_at, updated_at, cover_image_id, cover_position, featured
 `;
 
 export class D1NoticesDAF implements NoticesDAF {
@@ -42,14 +48,16 @@ export class D1NoticesDAF implements NoticesDAF {
       title: row.title,
       summary: row.summary ?? '',
       description: row.description,
-      category: row.category || 'Comunicado',
       imageId: row.image_id ?? '',
+      coverImageId: row.cover_image_id,
+      coverPosition: row.cover_position,
       actionText: row.action_text,
       actionUrl: row.action_url,
       eventDate: row.event_date,
       eventTime: row.event_time,
       eventLocation: row.event_location,
       sortOrder: row.sort_order ?? 0,
+      featured: Boolean(row.featured),
       active: Boolean(row.active),
       startsAt: row.starts_at ?? '',
       endsAt: row.ends_at ?? '',
@@ -102,12 +110,13 @@ export class D1NoticesDAF implements NoticesDAF {
   }
 
   async create(notice: Notice): Promise<void> {
-    await this.d1
+    const insert = this.d1
       .prepare(
         `INSERT INTO notices
-         (id, scope, title, summary, description, category, image_id, action_text, action_url,
-          event_date, event_time, event_location, sort_order, active, starts_at, ends_at, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         (id, scope, title, summary, description, image_id, action_text, action_url,
+          event_date, event_time, event_location, sort_order, active, starts_at, ends_at, created_at,
+          cover_image_id, cover_position, featured)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         notice.id,
@@ -115,8 +124,7 @@ export class D1NoticesDAF implements NoticesDAF {
         notice.title,
         notice.summary,
         notice.description,
-        notice.category,
-        notice.imageId,
+        notice.imageId || null,
         notice.actionText ?? null,
         notice.actionUrl ?? null,
         notice.eventDate ?? null,
@@ -127,17 +135,22 @@ export class D1NoticesDAF implements NoticesDAF {
         notice.startsAt,
         notice.endsAt,
         notice.createdAt,
-      )
-      .run();
+        notice.coverImageId,
+        notice.coverPosition,
+        notice.featured ? 1 : 0,
+      );
+
+    await this.runKeepingSingleFeatured(notice, insert);
   }
 
   async save(notice: Notice): Promise<void> {
-    await this.d1
+    const update = this.d1
       .prepare(
         `UPDATE notices
-         SET scope = ?, title = ?, summary = ?, description = ?, category = ?, image_id = ?,
+         SET scope = ?, title = ?, summary = ?, description = ?, image_id = ?,
              action_text = ?, action_url = ?, event_date = ?, event_time = ?, event_location = ?,
-             sort_order = ?, active = ?, starts_at = ?, ends_at = ?, updated_at = ?
+             sort_order = ?, active = ?, starts_at = ?, ends_at = ?, updated_at = ?,
+             cover_image_id = ?, cover_position = ?, featured = ?
          WHERE id = ?`,
       )
       .bind(
@@ -145,8 +158,7 @@ export class D1NoticesDAF implements NoticesDAF {
         notice.title,
         notice.summary,
         notice.description,
-        notice.category,
-        notice.imageId,
+        notice.imageId || null,
         notice.actionText ?? null,
         notice.actionUrl ?? null,
         notice.eventDate ?? null,
@@ -157,9 +169,33 @@ export class D1NoticesDAF implements NoticesDAF {
         notice.startsAt,
         notice.endsAt,
         notice.updatedAt ?? new Date().toISOString(),
+        notice.coverImageId,
+        notice.coverPosition,
+        notice.featured ? 1 : 0,
         notice.id,
-      )
-      .run();
+      );
+
+    await this.runKeepingSingleFeatured(notice, update);
+  }
+
+  /**
+   * Quando o aviso é destaque, desmarca o anterior no mesmo batch (transação):
+   * ou as duas instruções são gravadas, ou nenhuma.
+   */
+  private async runKeepingSingleFeatured(
+    notice: Notice,
+    statement: D1PreparedStatement,
+  ): Promise<void> {
+    if (!notice.featured) {
+      await statement.run();
+      return;
+    }
+
+    const unsetOthers = this.d1
+      .prepare('UPDATE notices SET featured = 0 WHERE featured = 1 AND id <> ?')
+      .bind(notice.id);
+
+    await this.d1.batch([unsetOthers, statement]);
   }
 
   async delete(id: string): Promise<void> {

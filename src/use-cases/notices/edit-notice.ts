@@ -1,10 +1,12 @@
-import type { Notice, NoticeScope } from '@/entities/notice';
+import type {
+  Notice,
+  NoticeCoverPosition,
+  NoticeScope,
+} from '@/entities/notice';
 import type { NoticesDAF } from '@/services/database/notices-daf';
 import type { AttachmentsDAF } from '@/services/database/attachments-daf';
-import { AttachmentNotFoundError } from '../errors/attachment-not-found-error';
 import { ResourceNotFoundError } from '../errors/resource-not-found-error';
-
-const ACCEPTED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+import { assertNoticeImage } from './assert-notice-image';
 
 interface EditNoticeRequest {
   id: string;
@@ -12,8 +14,10 @@ interface EditNoticeRequest {
   title: string;
   summary: string;
   description: string;
-  category: string;
-  imageId: string;
+  imageId?: string | null;
+  coverImageId?: string | null;
+  coverPosition?: NoticeCoverPosition;
+  featured?: boolean;
   actionText?: string | null;
   actionUrl?: string | null;
   eventDate?: string | null;
@@ -45,19 +49,18 @@ export class EditNoticeUseCase {
       throw new Error('INVALID_NOTICE_PERIOD');
     }
 
-    if (request.imageId !== existing.imageId) {
-      const image = await this.attachmentsDaf.findById(request.imageId);
-      if (!image) {
-        throw new AttachmentNotFoundError();
-      }
-      if (!ACCEPTED_IMAGE_MIME_TYPES.includes(image.mimeType)) {
-        throw new Error('INVALID_NOTICE_IMAGE_FORMAT');
-      }
-      await this.attachmentsDaf.save(image.id, { status: 'attached' });
-      if (existing.imageId) {
-        await this.attachmentsDaf.save(existing.imageId, { status: 'deleted' });
-      }
-    }
+    // undefined mantém a imagem atual; '' ou null removem
+    const imageId =
+      request.imageId === undefined ? existing.imageId : request.imageId || '';
+    const coverImageId =
+      request.coverImageId === undefined
+        ? existing.coverImageId
+        : request.coverImageId || null;
+
+    await this.replaceAttachments(
+      [existing.imageId, existing.coverImageId],
+      [imageId, coverImageId],
+    );
 
     const updated: Notice = {
       ...existing,
@@ -65,8 +68,10 @@ export class EditNoticeUseCase {
       title: request.title,
       summary: request.summary,
       description: request.description,
-      category: request.category,
-      imageId: request.imageId,
+      imageId,
+      coverImageId,
+      coverPosition: request.coverPosition ?? existing.coverPosition,
+      featured: request.featured ?? existing.featured,
       actionText: request.actionText ?? null,
       actionUrl: request.actionUrl ?? null,
       eventDate: request.eventDate ?? null,
@@ -82,5 +87,26 @@ export class EditNoticeUseCase {
     await this.noticesDaf.save(updated);
 
     return { notice: updated };
+  }
+
+  private async replaceAttachments(
+    current: (string | null)[],
+    next: (string | null)[],
+  ): Promise<void> {
+    const currentIds = current.filter((id): id is string => Boolean(id));
+    const nextIds = next.filter((id): id is string => Boolean(id));
+    const added = nextIds.filter((id) => !currentIds.includes(id));
+    // Só descarta o que nenhum dos dois campos usa mais
+    const removed = currentIds.filter((id) => !nextIds.includes(id));
+
+    for (const id of added) {
+      await assertNoticeImage(this.attachmentsDaf, id);
+    }
+    for (const id of added) {
+      await this.attachmentsDaf.save(id, { status: 'attached' });
+    }
+    for (const id of removed) {
+      await this.attachmentsDaf.save(id, { status: 'deleted' });
+    }
   }
 }
